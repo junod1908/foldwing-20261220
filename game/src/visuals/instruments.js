@@ -1,6 +1,6 @@
 import {C} from '../data/palette.js';
 import {text, line, rect} from './drawing.js';
-export function gauge(c, x, y, r, label, value, unit, angle=0){c.fillStyle='#10252c';
+export function gauge(c, x, y, r, label, value, unit, angle=0){c.fillStyle='#10252cf5';
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI*2);
   c.fill();
@@ -18,9 +18,9 @@ export function gauge(c, x, y, r, label, value, unit, angle=0){c.fillStyle='#102
     c.stroke();
     }const a=-Math.PI*.75+angle*Math.PI*1.5;
   line(c, x, y, x+Math.cos(a)*(r-16), y+Math.sin(a)*(r-16), C.gold, 3);
-  text(c, label, x, y+r+17, 12, C.muted, 'center');
+  text(c, label, x, y+r+17, 12, '#f1e5c9', 'center');
   text(c, String(value), x, y+6, 18, C.white, 'center');
-  text(c, unit, x, y+21, 9, C.muted, 'center', 400);
+  text(c, unit, x, y+21, 9, '#c8d8d0', 'center', 500);
   }
 export function bar(c, x, y, w, value, color, label){rect(c, x, y, w, 12, '#243e3e');
   rect(c, x, y, w*Math.max(0, Math.min(1, value)), 12, color);
@@ -50,5 +50,5 @@ export function artificialHorizon(c, x, y, radius, pitch, bank) {
   c.beginPath();
   c.arc(x, y, radius, 0, Math.PI * 2);
   c.stroke();
-  text(c, 'ATTITUDE', x, y + radius + 17, 12, C.muted, 'center');
+  text(c, 'ATTITUDE', x, y + radius + 17, 12, '#f1e5c9', 'center');
 }

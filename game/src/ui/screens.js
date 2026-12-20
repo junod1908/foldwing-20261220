@@ -2,7 +2,7 @@ import { C } from '../data/palette.js';
 import { RUNS } from '../data/campaign.js';
 import { WING_RIGS } from '../data/wingRigs.js';
 import { SCALE_LINE } from '../data/constants.js';
-import { panel, text, rect } from '../visuals/drawing.js';
+import { panel, text, rect, poly, line } from '../visuals/drawing.js';
 import { drawAircraft } from '../visuals/aircraft.js';
 import { drawMesa, drawGate } from '../visuals/canyon.js';
 import { gauge, artificialHorizon } from '../visuals/instruments.js';
@@ -24,72 +24,92 @@ export function titleScreen(context, career) {
 
 export function coverScreen(context, world) {
   const sky = context.createLinearGradient(0, 0, 0, 720);
-  sky.addColorStop(0, '#4b9eaa');
-  sky.addColorStop(0.55, '#e4bd82');
-  sky.addColorStop(1, '#94503b');
+  sky.addColorStop(0, '#43899d'); sky.addColorStop(0.46, '#efc78d'); sky.addColorStop(1, '#d18a57');
   rect(context, 0, 0, 1280, 720, sky);
-  // Far mesa line and canyon walls converge at the gate's vanishing point.
-  rect(context, 0, 330, 1280, 46, '#7b493b');
-  rect(context, 0, 344, 1280, 13, '#d8a66c');
-  context.fillStyle = '#824636';
-  context.beginPath();
-  context.moveTo(0, 210);
-  context.lineTo(390, 316);
-  context.lineTo(480, 512);
-  context.lineTo(0, 720);
-  context.closePath();
-  context.fill();
-  context.fillStyle = '#713b32';
-  context.beginPath();
-  context.moveTo(1280, 180);
-  context.lineTo(890, 316);
-  context.lineTo(800, 512);
-  context.lineTo(1280, 720);
-  context.closePath();
-  context.fill();
-  // River/runway pulls the eye through the narrow stone ring.
-  context.fillStyle = '#c99160';
-  context.beginPath();
-  context.moveTo(370, 720);
-  context.lineTo(540, 408);
-  context.lineTo(740, 408);
-  context.lineTo(920, 720);
-  context.closePath();
-  context.fill();
-  context.fillStyle = '#6ab5b6';
-  context.beginPath();
-  context.moveTo(525, 720);
-  context.lineTo(603, 405);
-  context.lineTo(671, 405);
-  context.lineTo(755, 720);
-  context.closePath();
-  context.fill();
-  drawGate(context, 640, 300, 236, 0, world.gates()[world.p.gateIndex]);
-  // Large folded aircraft in a shallow dive, with a strong red wing cue.
-  drawAircraft(context, 640, 480, 0.38, -0.12, 4.65);
-  panel(context, 25, 20, 1230, 104, '#10252cf2', '#d7ad74');
-  text(context, 'FOLDWING', 54, 62, 34, C.cream);
-  text(context, 'SCORE 1,488', 1224, 67, 40, C.gold, 'right');
-  text(context, 'RUN 19 / 20', 54, 101, 22, C.white);
-  text(context, 'GATE 3 / 3', 268, 101, 22, C.white);
-  text(context, `ALT ${Math.round(world.p.altitude).toLocaleString()} FT`, 456, 101, 20, C.mint);
-  text(context, `SPD ${Math.round(world.p.speed)} KT`, 690, 101, 20, C.mint);
-  text(context, `HDG ${Math.round(world.p.heading)}°`, 880, 101, 20, C.mint);
-  panel(context, 32, 608, 1216, 84, '#10252cf2', '#d7ad74');
-  text(context, 'SPAN 38%', 58, 640, 24, C.cream);
-  rect(context, 205, 620, 715, 25, '#263d3d');
-  rect(context, 205, 620, 272, 25, C.mint);
-  text(context, 'FOLDED · DIVE THE STONE RING', 205, 675, 16, C.gold);
-  text(context, 'DAMAGE', 956, 640, 13, C.muted);
-  const damage = ['L', 'R', 'T', 'E', 'G', 'B'];
-  damage.forEach((part, index) => {
-    const x = 956 + index * 39;
-    rect(context, x, 651, 30, 22, index === 0 ? C.gold : '#82bca4');
-    text(context, part, x + 15, 667, 13, C.ink, 'center');
+  for (let i = 9; i > 0; i -= 1) {
+    context.fillStyle = `rgba(255, 233, 184, ${0.014 + (10 - i) * 0.003})`;
+    context.beginPath(); context.arc(884, 244, i * 31, 0, Math.PI * 2); context.fill();
+  }
+
+  // Hazy mesas, then stratified middle walls, then dark foreground rock frame.
+  poly(context, [[0,250],[115,212],[220,234],[330,188],[442,228],[560,194],[692,233],[820,185],[955,220],[1080,190],[1280,230],[1280,460],[0,460]], '#bd8b70');
+  poly(context, [[0,300],[130,244],[260,275],[385,222],[495,270],[0,376]], '#9d644e');
+  poly(context, [[1280,287],[1130,244],[1012,270],[895,220],[790,280],[1280,382]], '#89523f');
+  // canyon floor converges toward the ring
+  poly(context, [[0,720],[0,390],[458,344],[822,344],[1280,390],[1280,720]], '#c48759');
+  poly(context, [[0,365],[240,327],[448,354],[458,720],[0,720]], '#874936');
+  poly(context, [[1280,365],[1040,327],[832,354],[822,720],[1280,720]], '#713d34');
+  for (let i = 0; i < 5; i += 1) {
+    const yy = 398 + i * 55;
+    line(context, 0, yy, 444 - i * 13, yy - 34, i % 2 ? '#b87550' : '#a26348', 5);
+    line(context, 1280, yy, 836 + i * 12, yy - 34, i % 2 ? '#a6654a' : '#90543f', 5);
+  }
+  poly(context, [[0,565],[188,498],[292,515],[354,720],[0,720]], '#59352e');
+  poly(context, [[1280,548],[1106,484],[1005,510],[930,720],[1280,720]], '#4b302c');
+  // Stone ring: broad segmented arch with a recessed, lit inner edge.
+  context.save();
+  context.translate(640, 292);
+  context.scale(1, 0.78);
+  const ringPath = (rx, ry) => {
+    context.beginPath();
+    context.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  };
+  ringPath(236, 190);
+  context.strokeStyle = '#4a302b'; context.lineWidth = 45; context.stroke();
+  ringPath(236, 190);
+  const stone = context.createLinearGradient(-245, -150, 250, 145);
+  stone.addColorStop(0, '#f0ce98'); stone.addColorStop(.42, '#bd8963'); stone.addColorStop(1, '#765044');
+  context.strokeStyle = stone; context.lineWidth = 36; context.stroke();
+  ringPath(215, 169);
+  context.strokeStyle = 'rgba(255, 218, 158, 0.88)'; context.lineWidth = 5;
+  context.shadowColor = '#ffd38b'; context.shadowBlur = 12; context.stroke();
+  context.shadowBlur = 0;
+  // Deep radial joints divide the thick stone into readable masonry blocks.
+  for (let a = -Math.PI; a < Math.PI; a += Math.PI / 8) {
+    const x = Math.cos(a) * 236, y = Math.sin(a) * 190;
+    line(context, x * .91, y * .91, x * 1.09, y * 1.09, '#51382f', 5);
+    line(context, x * .94 - 1, y * .94 - 1, x * 1.02 - 1, y * 1.02 - 1, 'rgba(248, 206, 147, 0.78)', 2);
+  }
+  context.restore();
+  // One large, unmistakably folded courier plane, seen from behind and diving at the ring.
+  drawAircraft(context, 640, 350, 0.38, -0.06, 1.9);
+
+  panel(context, 24, 18, 1232, 94, '#10252cf5', '#e2bd83');
+  text(context, 'FOLDWING', 48, 58, 35, C.cream);
+  text(context, 'RUN 19 / 20', 51, 91, 20, C.white);
+  text(context, 'GATE 3 / 3', 235, 91, 20, C.white);
+  text(context, 'SCORE', 1002, 48, 14, C.mint);
+  text(context, `${world.p.score.toLocaleString()}`, 1228, 83, 38, C.gold, 'right');
+  text(context, 'A FOLDED WING DIVES THROUGH THE STONE RING', 640, 83, 20, C.white, 'center');
+
+  panel(context, 28, 548, 1224, 158, '#10252cf5', '#e2bd83');
+  text(context, `SPAN ${Math.round(world.p.span * 100)}%`, 52, 583, 24, C.cream);
+  rect(context, 192, 562, 275, 22, '#314849');
+  rect(context, 192, 562, 275 * world.p.span, 22, C.mint);
+  text(context, 'FOLD · THREAD THE RING', 52, 620, 18, C.gold);
+  text(context, 'SPREAD · CLIMB', 52, 663, 18, '#b8c9c2');
+  // Two compact wing silhouettes make the choice visual as well as verbal.
+  drawAircraft(context, 445, 613, 0.32, 0, .48);
+  drawAircraft(context, 445, 656, 1, 0, .38);
+  text(context, 'DAMAGE', 560, 581, 14, C.mint);
+  drawDamageDiagram(context, world.p.damage, 590, 600);
+  text(context, '✓ THREAD THE GATE', 930, 590, 16, C.white);
+  text(context, '✓ SAVE THE AIRFRAME', 930, 621, 16, C.white);
+  text(context, '□ LAND AT FULL SPAN', 930, 652, 16, C.white);
+  text(context, '1 EARLY  −2 FUEL   ·   2 LATE  +180 PTS', 640, 686, 13, C.gold, 'center');
+}
+
+function drawDamageDiagram(context, damage, x, y) {
+  const parts = [['WING', 'left wing'], ['WING', 'right wing'], ['TAIL', 'tail'], ['ENGINE', 'engine'], ['GEAR', 'gear'], ['BODY', 'fuselage']];
+  parts.forEach(([label, key], i) => {
+    const col = i % 3, row = Math.floor(i / 3), px = x + col * 106, py = y + row * 31;
+    const value = Math.round(damage[key] || 0);
+    const color = value > 40 ? '#e56d54' : value > 0 ? '#e7b75e' : '#8fc2a7';
+    text(context, label, px, py, 11, '#d7e2dc');
+    rect(context, px + 48, py - 11, 36, 8, '#33484a');
+    rect(context, px + 48, py - 11, 36 * Math.min(1, value / 100), 8, color);
+    text(context, `${value}%`, px + 90, py, 11, C.white, 'right');
   });
-  text(context, 'Mara: red flags ahead. Fold now; spread past the ring.', 640, 592, 17, C.white, 'center');
-  text(context, '1 EARLY  −2 FUEL   ·   2 LATE  +180 PTS', 640, 675, 13, C.gold, 'center');
-  text(context, '✓ THREAD THE GATE     ✓ KEEP THE AIRFRAME     □ LAND FULL SPAN', 640, 704, 13, C.white, 'center');
 }
 
 function rigCard(context, career, rig, index) {
@@ -203,15 +223,17 @@ export function cockpitScreen(context, world) {
   context.strokeStyle = '#e7d4a4';
   context.lineWidth = 2;
   context.strokeRect(264, 52, 752, 375);
-  text(context, 'FINAL GATE', 640, 92, 28, C.gold, 'center');
+  panel(context, 526, 61, 228, 46, '#10252cf5', '#e2bd83');
+  text(context, 'FINAL GATE', 640, 92, 25, '#ffe0a0', 'center');
 
   for (let index = 0; index < values.length; index += 1) {
-    const x = 337 + (index % 4) * 202;
-    const y = 150 + Math.floor(index / 4) * 168;
+    const side = index < 4 ? 1 : -1;
+    const x = side > 0 ? 112 : 1168;
+    const y = 108 + (index % 4) * 91;
     if (index === 5) {
-      artificialHorizon(context, x, y, 61, plane.pitch, plane.roll);
+      artificialHorizon(context, x, y, 34, plane.pitch, plane.roll);
     } else {
-      gauge(context, x, y, 61, labels[index], values[index], units[index], Math.max(0, Math.min(1, ratios[index])));
+      gauge(context, x, y, 34, labels[index], values[index], units[index], Math.max(0, Math.min(1, ratios[index])));
     }
   }
 
@@ -223,6 +245,12 @@ export function cockpitScreen(context, world) {
   text(context, `SPAN ${Math.round(plane.span * 100)}%`, 1090, 539, 29, C.mint, 'right');
   text(context, `STALL SPEED ${Math.round(stall)} KT`, 1090, 580, 22, C.gold, 'right');
   text(context, `GEAR ${plane.gear ? 'DOWN' : 'UP'}`, 1090, 621, 22, C.white, 'right');
+  text(context, 'GATE APPROACH', 640, 533, 15, C.mint, 'center');
+  text(context, `FOLD TO ${Math.round((world.gates()[plane.gateIndex]?.foldTarget || .34) * 100)}% · HOLD LINE · SPREAD TO CLIMB`, 640, 565, 18, C.white, 'center');
+  rect(context, 430, 584, 420, 16, '#334a49');
+  rect(context, 430, 584, 420 * Math.max(0, Math.min(1, plane.span)), 16, C.gold);
+  text(context, `FUEL ${Math.round(plane.fuel)}%`, 640, 630, 18, C.cream, 'center');
+  text(context, 'SHIFT / SPACE FOLD · RELEASE TO SPREAD · C EXIT COCKPIT', 640, 669, 14, '#d5e0d9', 'center');
 }
 
 export function debriefScreen(context, career, world, won = true) {
