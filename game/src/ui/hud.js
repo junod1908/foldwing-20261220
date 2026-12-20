@@ -1,0 +1,38 @@
+import {C} from '../data/palette.js';
+import {panel, text, rect, line} from '../visuals/drawing.js';
+import {bar} from '../visuals/instruments.js';
+import {PART_LABELS} from '../data/parts.js';
+import {wingParams} from '../physics/spanPhysics.js';
+export function drawHud(c, world){const p=world.p, st=world.gates()[p.gateIndex], stall=wingParams(p.span, p.rig, p.trim, p.damage).stall;
+panel(c, 20, 18, 1240, 82, '#10252ce8', '#79a99c');
+  text(c, `ALT  ${Math.round(p.altitude).toLocaleString()}`, 42, 53, 26, C.white);
+  text(c, `SPD  ${Math.round(p.speed)} KT`, 270, 53, 26, C.white);
+  text(c, `HDG  ${String(Math.round(p.heading)%360).padStart(3,'0')}°`, 505, 53, 26, C.white);
+  text(c, `RUN ${String(world.career.run+1).padStart(2,'0')} / 20 · GATE ${String(Math.min(world.gates().length,p.gateIndex+1)).padStart(2,'0')} / ${world.gates().length}`, 760, 53, 19, C.gold);
+  text(c, `SCORE ${p.score.toLocaleString()}`, 1075, 53, 22, C.white);
+  text(c, `STALL ${Math.round(stall)} KT`, 43, 82, 14, C.muted);
+  bar(c, 190, 72, 390, p.span, C.mint, `SPAN ${Math.round(p.span*100)}%`);
+  bar(c, 613, 72, 155, p.fuel/100, C.gold, 'FUEL');
+  bar(c, 790, 72, 155, Math.max(0, 1-Object.values(p.damage).reduce((a, b)=>a+b, 0)/600), C.red, 'AIRFRAME');
+  drawDamage(c, p.damage, 971, 70);
+  if(st){text(c, `NEXT GATE · ${Math.max(0,Math.round(st.z-p.z))} FT · FOLD ${Math.round(st.foldTarget*100)}% · ${st.entrySpeed} KT`, 640, 135, 18, C.white, 'center');
+    }text(c, world.radio(), 640, 696, 20, C.white, 'center', 600);
+  if(p.speed<stall)text(c, 'STALL · NOSE DOWN', 640, 175, 29, C.red, 'center');
+  const d=world.decision();
+  if(d.open){panel(c, 430, 190, 420, 112, '#10252cf2', C.gold);
+    text(c, 'GATE LINE · PICK YOUR COMMIT', 640, 220, 15, C.gold, 'center');
+    text(c, `1 EARLY  −${d.early.fuel.toFixed(1)} FUEL  +${d.early.score} PTS`, 640, 251, 17, C.white, 'center');
+    text(c, `2 LATE  −${d.late.fuel.toFixed(1)} FUEL  +${d.late.score} PTS`, 640, 279, 17, C.white, 'center');
+    }const gateGoal=world.goals()[0];
+  const airframeGoal=world.goals()[1];
+  const mesaGoal=world.goals()[2];
+  const gateDone=gateGoal.done===gateGoal.total;
+  const airframeDone=airframeGoal.done===true;
+  const mesaDone=mesaGoal.done===true;
+  text(c, `GOALS  ${gateDone?'✓':'□'} ${gateGoal.label}  ·  ${airframeDone?'✓':'□'} AIRFRAME CLEAR  ·  ${mesaDone?'✓':'□'} FULL SPAN MESA`, 640, 665, 13, C.muted, 'center');
+  }
+function drawDamage(c, d, x, y){PART_LABELS.forEach((name, i)=>{const key=['left wing', 'right wing', 'tail', 'engine', 'gear', 'fuselage'][i], v=d[key];
+    rect(c, x+i*43, y, 36, 14, v>40?C.red:v>0?C.gold:'#82bca4');
+    text(c, name.slice(0, 1), x+18+i*43, y+12, 10, C.ink, 'center');
+    });
+  }

@@ -1,0 +1,42 @@
+import {C, FONT} from '../data/palette.js';
+export function setup(canvas){const ctx=canvas.getContext('2d');
+  const view={s:1, x:0, y:0};
+  function resize(){const d=window.devicePixelRatio||1;
+    canvas.width=innerWidth*d;
+    canvas.height=innerHeight*d;
+    view.s=Math.min(canvas.width/1280, canvas.height/720);
+    view.x=(canvas.width-1280*view.s)/2;
+    view.y=(canvas.height-720*view.s)/2;
+    }resize();
+  addEventListener('resize', resize);
+  function begin(){ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle=C.ink;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(view.s, 0, 0, view.s, view.x, view.y);
+    }return {ctx, begin};
+  }
+export function rect(c, x, y, w, h, color){c.fillStyle=color;
+  c.fillRect(x, y, w, h);
+  }export function text(c, s, x, y, size, color=C.white, align='left', weight=700){c.font=`${weight} ${size}px ${FONT}`;
+  c.fillStyle=color;
+  c.textAlign=align;
+  c.textBaseline='alphabetic';
+  c.fillText(s, x, y);
+  }export function line(c, x1, y1, x2, y2, color, width=1){c.strokeStyle=color;
+  c.lineWidth=width;
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.lineTo(x2, y2);
+  c.stroke();
+  }export function poly(c, points, color){c.fillStyle=color;
+  c.beginPath();
+  points.forEach(([x, y], i)=>i?c.lineTo(x, y):c.moveTo(x, y));
+  c.closePath();
+  c.fill();
+  }
+export function panel(c, x, y, w, h, fill='#10252ce8', stroke='#f3e5c3'){c.fillStyle=fill;
+  c.fillRect(x, y, w, h);
+  c.strokeStyle=stroke;
+  c.lineWidth=2;
+  c.strokeRect(x, y, w, h);
+  }
