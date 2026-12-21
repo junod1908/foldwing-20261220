@@ -55,6 +55,8 @@ function debriefShot(world) {
   world.p.gear = true;
   world.p.z = world.gates().length * 780 + 5;
   world.step(SPREAD, STEP);
+  // The debrief presentation fixture shows the damage pose at a readable scale.
+  world.p.damage['left wing'] = 62;
   return 'debrief-win';
 }
 

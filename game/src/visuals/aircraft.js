@@ -2,10 +2,11 @@ import { line, poly } from './drawing.js';
 
 // Top of the drawing is the distant nose; the tail is closest to the viewer.
 // That puts the wings across the silhouette and keeps the diving direction clear.
-export function drawAircraft(context, x, y, span = 1, roll = 0, scale = 1, gear = false) {
+export function drawAircraft(context, x, y, span = 1, roll = 0, scale = 1, gear = false, damage = {}) {
   context.save();
   context.translate(x, y);
-  context.rotate(roll * 0.24);
+  const leftDamage = Math.max(0, Math.min(100, damage['left wing'] || 0));
+  context.rotate(roll * 0.24 - leftDamage / 100 * 0.18);
   context.scale(scale, scale);
 
   const leftSpan = typeof span === 'number' ? span : span.left;
@@ -40,13 +41,23 @@ export function drawAircraft(context, x, y, span = 1, roll = 0, scale = 1, gear 
     context.fillStyle = '#f3d28e';
     context.beginPath(); context.arc(s * 108, 9, 3, 0, Math.PI * 2); context.fill();
 
+    context.save();
+    if (s < 0 && leftDamage >= 40) {
+      context.translate(s * 108, 9);
+      context.rotate(-0.46);
+      context.translate(-s * 108, -9);
+    }
     const tipY = aft + 12;
     outlined([[s * 108, -8], [s * tip, tipY - 19], [s * (tip - 12), tipY + 1], [s * 108, 27]], '#b9c5b7');
     poly(context, [[s * 108, 12], [s * (tip - 12), tipY + 1], [s * tip, tipY - 19], [s * 108, 27]], '#617873');
     line(context, s * 114, -1, s * (tip - 8), tipY - 13, '#fff0cf', 3);
     outlined([[s * (tip - 21), tipY - 13], [s * tip, tipY - 19], [s * (tip - 12), tipY + 1], [s * (tip - 31), tipY + 5]], '#ad5141', 2);
-    // Accent stripe continues across the folding panel.
     line(context, s * 119, 8, s * (tip - 18), tipY - 2, '#e7a557', 4);
+    if (s < 0 && leftDamage >= 40) {
+      poly(context, [[s * (tip - 8), tipY - 18], [s * (tip + 3), tipY - 10], [s * (tip - 8), tipY - 4], [s * (tip + 2), tipY + 3], [s * (tip - 18), tipY + 2]], '#4c3835');
+      line(context, s * (tip - 20), tipY - 10, s * (tip - 4), tipY - 2, '#f0bb73', 3);
+    }
+    context.restore();
   };
   wing(-1, leftSpan);
   wing(1, rightSpan);

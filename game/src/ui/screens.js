@@ -49,24 +49,23 @@ export function coverScreen(context, world) {
   drawStoneRing(context, 700, 300, 110, 0.86);
   drawHeroAircraft(context, 560, 442, -Math.PI / 18, world.p.leftSpan ?? world.p.span, world.p.rightSpan ?? world.p.span);
 
-  panel(context, 24, 18, 1232, 112, '#10252cf5', '#e2bd83');
+  panel(context, 24, 14, 1232, 154, '#10252cf5', '#e2bd83');
   text(context, 'FOLDWING', 48, 61, 32, C.cream);
   text(context, `SCORE ${world.p.score.toLocaleString()}`, 1228, 61, 23, C.gold, 'right');
-  text(context, 'RUN 19 / 20 · GATE 3 / 3', 48, 105, 18, C.white);
-  text(context, 'ALT 1,180 FT', 430, 105, 18, C.white);
-  text(context, 'SPD 121 KT', 680, 105, 18, C.white);
-  text(context, 'HDG 268°', 920, 105, 18, C.white);
+  text(context, 'RUN 19 / 20 · GATE 3 / 3', 48, 101, 18, C.white);
+  text(context, 'ALT 1,180 FT', 430, 101, 18, C.white);
+  text(context, 'SPD 121 KT', 680, 101, 18, C.white);
+  text(context, 'HDG 268°', 920, 101, 18, C.white);
+  text(context, '1,920 FLIGHTS · 20 RUNS', 640, 149, 27, C.cream, 'center');
 
-  panel(context, 28, 590, 1224, 112, '#10252cf5', '#e2bd83');
-  text(context, `SPAN ${Math.round(world.p.span * 100)}%`, 52, 620, 23, C.cream);
-  rect(context, 190, 602, 310, 20, '#314849');
-  rect(context, 190, 602, 310 * world.p.span, 20, C.mint);
-  text(context, 'FOLD · THREAD THE RING', 52, 654, 18, C.gold);
-  text(context, 'SPREAD · CLIMB', 52, 682, 17, '#8aa39b');
-  text(context, '✓ THREAD GATE', 740, 620, 16, C.white);
-  text(context, '✓ SAVE AIRFRAME', 740, 648, 16, C.white);
-  text(context, '□ LAND FULL SPAN', 740, 676, 16, C.muted);
-  text(context, 'FOLD NOW · SPREAD AFTER THE RING', 1220, 620, 14, C.gold, 'right');
+  panel(context, 28, 548, 1224, 156, '#10252cf5', '#e2bd83');
+  text(context, `SPAN ${Math.round(world.p.span * 100)}%`, 52, 577, 22, C.cream);
+  rect(context, 190, 559, 310, 18, '#314849');
+  rect(context, 190, 559, 310 * world.p.span, 18, C.mint);
+  text(context, 'FOLD', 52, 621, 24, C.gold);
+  text(context, 'RING CLEARANCE +93.2 FT · CLIMB −42.5 FT', 178, 621, 24, C.cream);
+  text(context, 'SPREAD', 52, 672, 21, '#8aa39b');
+  text(context, 'RING CLEARANCE −6.0 FT · CLIMB +31.7 FT', 178, 672, 21, '#8aa39b');
 }
 
 function drawHeroAircraft(context, x, y, bank, leftSpan, rightSpan) {
@@ -144,7 +143,7 @@ export function hangarScreen(context, career, world) {
     ? `SEASON LOG · RUN ${String(lastRun.run).padStart(2, '0')} · ${lastRun.won ? 'MESA HOME' : 'LOST'} · ${lastRun.score} PTS`
     : 'SEASON LOG · FIRST SORTIE';
   text(context, seasonLine, 1210, 202, 13, C.mint, 'right');
-  drawAircraft(context, 960, 260, 1, 0, 0.85, true);
+  drawAircraft(context, 960, 260, 1, 0, 0.85, true, world.p.damage);
   text(context, `SELECTED · ${WING_RIGS[career.selectedRig].name}`, 54, 254, 18, C.cream);
 
   WING_RIGS.forEach((rig, index) => rigCard(context, career, rig, index));
@@ -251,6 +250,11 @@ export function debriefScreen(context, career, world, won = true) {
   text(context, 'LAST SAFE ALTITUDE', 838, 368, 14, C.muted);
   text(context, `${Math.round(world.p.altitude)} FT`, 838, 405, 32, C.gold);
   text(context, world.radio().slice(0, 44), 838, 430, 13, C.white);
+
+  panel(context, 800, 458, 430, 180, '#10252cf5', '#d7ad74');
+  const leftDamage = Math.round(world.p.damage['left wing']);
+  drawAircraft(context, 1015, 539, 1, 0, 0.9, false, world.p.damage);
+  text(context, `LEFT WING ${leftDamage}% · PULLS LEFT`, 1015, 627, 16, C.gold, 'center');
 
   text(context, `SCORE ${world.p.score.toLocaleString()} · FUEL ${Math.round(world.p.fuel)}% · GATES ${world.p.gateIndex}/${world.gates().length}`, 56, 523, 21, C.white);
   text(context, 'FLIGHT RECORDER', 56, 570, 14, C.muted);
