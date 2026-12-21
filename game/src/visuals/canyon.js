@@ -61,6 +61,27 @@ export function drawGate(c, x, y, w, depth = 0, shape = {}) {
   line(c, right - pillar * 0.72, top + h * 0.58, right - pillar * 0.24, top + h * 0.56, '#d18a5c', Math.max(2, w * 0.01));
   line(c, left + pillar, top + 14, left + pillar, openingBottom - 4, '#e5a471', Math.max(2, w * 0.018));
 }
+
+export function drawStoneRing(c, x, y, radius = 110, scaleY = 0.82) {
+  c.save();
+  c.translate(x, y);
+  c.scale(1, scaleY);
+  const segments = 12;
+  for (let i = 0; i < segments; i += 1) {
+    const start = -Math.PI / 2 + i * (Math.PI * 2 / segments) + 0.035;
+    const end = -Math.PI / 2 + (i + 1) * (Math.PI * 2 / segments) - 0.055;
+    c.beginPath(); c.arc(0, 0, radius + 7, start, end);
+    c.strokeStyle = '#392d2b'; c.lineWidth = 38; c.lineCap = 'butt'; c.stroke();
+    c.beginPath(); c.arc(0, 0, radius, start, end);
+    c.strokeStyle = i % 3 === 0 ? '#e4bd83' : i % 3 === 1 ? '#bd875f' : '#8c5d4d';
+    c.lineWidth = 30; c.stroke();
+    c.beginPath(); c.arc(0, 0, radius - 13, start, end);
+    c.strokeStyle = 'rgba(255, 218, 158, 0.72)'; c.lineWidth = 4; c.stroke();
+  }
+  c.beginPath(); c.arc(0, 0, radius - 20, 0, Math.PI * 2);
+  c.strokeStyle = 'rgba(28, 44, 45, 0.82)'; c.lineWidth = 9; c.stroke();
+  c.restore();
+}
 export function drawMesa(c){poly(c, [[0, 470], [170, 410], [380, 430], [520, 380], [760, 420], [920, 375], [1110, 420], [1280, 390], [1280, 720], [0, 720]], '#a85339');
   rect(c, 375, 442, 530, 12, '#ffe4a0');
   rect(c, 438, 455, 404, 145, '#d9a66c');
